@@ -1,0 +1,8 @@
+allure-jenkins-plugin:latest
+sonar:latest
+credentials-binding:latest
+workflow-aggregator:latest
+git:latest
+junit:latest
+pipeline-stage-view:latest
+pipeline-build-step:latest

@@ -1,0 +1,68 @@
+services:
+  jenkins:
+    build: ./jenkins
+    container_name: lab5-jenkins
+    restart: unless-stopped
+    ports:
+      - "8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - ../../:/repo:ro
+    depends_on:
+      - nexus
+      - sonarqube
+    networks:
+      - lab5
+
+  sonarqube:
+    image: sonarqube:lts-community
+    container_name: lab5-sonarqube
+    restart: unless-stopped
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    ports:
+      - "9000:9000"
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_logs:/opt/sonarqube/logs
+      - sonarqube_extensions:/opt/sonarqube/extensions
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    networks:
+      - lab5
+
+  nexus:
+    image: sonatype/nexus3:latest
+    container_name: lab5-nexus
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    volumes:
+      - nexus_data:/nexus-data
+    networks:
+      - lab5
+
+  app-host:
+    build: ./app-host
+    container_name: lab5-app-host
+    restart: unless-stopped
+    environment:
+      APP_PASSWORD: "123456"
+    ports:
+      - "2222:22"
+    networks:
+      - lab5
+
+networks:
+  lab5:
+    driver: bridge
+
+volumes:
+  jenkins_home:
+  sonarqube_data:
+  sonarqube_logs:
+  sonarqube_extensions:
+  nexus_data:
